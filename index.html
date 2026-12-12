@@ -2,21 +2,462 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Formulario de Registro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radio Online & Chat en Vivo</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --live-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- SECCIÓN RADIO --- */
+        .radio-panel {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .live-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--live-red);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--live-red);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--live-red);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.5; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+
+        .album-art {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #38bdf8 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .playing .album-art {
+            animation: spin 12s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .station-info h2 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .station-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .play-btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: #0f172a;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .play-btn:hover {
+            background: var(--accent-hover);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 80%;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* --- SECCIÓN CHAT --- */
+        .chat-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            padding: 18px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .online-count {
+            font-size: 0.85rem;
+            color: #4ade80;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 14px;
+            border-radius: 12px;
+            max-width: 80%;
+            align-self: flex-start;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .message.own {
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            align-self: flex-end;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .message.own .message-header {
+            color: #7dd3fc;
+        }
+
+        .message-time {
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .message-text {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 10px;
+        }
+
+        .username-input {
+            width: 130px;
+            background: var(--bg-dark);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .msg-input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .msg-input:focus, .username-input:focus {
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-hover);
+            color: white;
+        }
+
+        /* Responsive para móviles */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .radio-panel {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding: 20px;
+            }
+            .album-art {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+                margin: 15px 0;
+            }
+            .chat-panel {
+                height: 450px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h2>Registro de Usuario</h2>
-    <form action="enviar.php" method="POST">
-        <label>Nombre:</label><br>
-        <input type="text" name="nombre" required><br><br>
 
-        <label>Email:</label><br>
-        <input type="email" name="email" required><br><br>
+<div class="main-container">
+    <!-- PANEL DE RADIO -->
+    <div class="radio-panel" id="radioPanel">
+        <div class="live-badge">
+            <span class="live-dot"></span> EN VIVO
+        </div>
 
-        <label>Mensaje:</label><br>
-        <textarea name="mensaje" required></textarea><br><br>
+        <div class="album-art">??</div>
 
-        <button type="submit">Enviar</button>
-    </form>
+        <div class="station-info">
+            <h2>Radio FM Online</h2>
+            <p id="statusText">Presiona Play para escuchar</p>
+        </div>
+
+        <div class="controls">
+            <button class="play-btn" id="playBtn" title="Reproducir / Pausar">?</button>
+            <div class="volume-control">
+                <span>??</span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.8">
+                <span>??</span>
+            </div>
+        </div>
+
+        <!-- REPRODUCTOR DE AUDIO (Reemplaza el src por tu URL de streaming Shoutcast/Icecast) -->
+        <audio id="radioStream" preload="none">
+            <source src="https://stream.zeno.fm/f3wvbbqmdg8uv" type="audio/mpeg">
+            Tu navegador no soporta el elemento de audio.
+        </audio>
+    </div>
+
+    <!-- PANEL DE CHAT -->
+    <div class="chat-panel">
+        <div class="chat-header">
+            <h3>?? Chat de Oyentes</h3>
+            <span class="online-count">? 14 conectados</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message">
+                <div class="message-header">
+                    <span>Locutor DJ</span>
+                    <span class="message-time">18:00</span>
+                </div>
+                <div class="message-text">¡Bienvenidos a la transmisión! Dejen sus saludos y pedidos musicales por aquí ??</div>
+            </div>
+        </div>
+
+        <form class="chat-input-area" id="chatForm">
+            <input type="text" id="usernameInput" class="username-input" placeholder="Tu nombre" value="Oyente" maxlength="15" required>
+            <input type="text" id="messageInput" class="msg-input" placeholder="Escribe un mensaje..." autocomplete="off" required>
+            <button type="submit" class="send-btn">Enviar</button>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    // --- LÓGICA DE LA RADIO ---
+    const audio = document.getElementById('radioStream');
+    const playBtn = document.getElementById('playBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const statusText = document.getElementById('statusText');
+    const radioPanel = document.getElementById('radioPanel');
+    let isPlaying = false;
+
+    audio.volume = volumeSlider.value;
+
+    playBtn.addEventListener('click', () => {
+        if (isPlaying) {
+            audio.pause();
+            playBtn.textContent = '?';
+            statusText.textContent = 'Transmisión pausada';
+            radioPanel.classList.remove('playing');
+            isPlaying = false;
+        } else {
+            statusText.textContent = 'Conectando señal...';
+            audio.play().then(() => {
+                playBtn.textContent = '?';
+                statusText.textContent = 'Escuchando en vivo';
+                radioPanel.classList.add('playing');
+                isPlaying = true;
+            }).catch(err => {
+                statusText.textContent = 'Error al conectar stream';
+                console.error(err);
+            });
+        }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+        audio.volume = e.target.value;
+    });
+
+    // --- LÓGICA DEL CHAT ---
+    const chatForm = document.getElementById('chatForm');
+    const chatMessages = document.getElementById('chatMessages');
+    const usernameInput = document.getElementById('usernameInput');
+    const messageInput = document.getElementById('messageInput');
+
+    function getCurrentTime() {
+        const now = new Date();
+        return now.getHours().toString().padStart(2, '0') + ':' + 
+               now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function addMessage(user, text, isOwn = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${isOwn ? 'own' : ''}`;
+        
+        // Evitar inyección de HTML (XSS)
+        const safeUser = document.createTextNode(user);
+        const safeText = document.createTextNode(text);
+
+        const header = document.createElement('div');
+        header.className = 'message-header';
+        
+        const userSpan = document.createElement('span');
+        userSpan.appendChild(safeUser);
+        
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'message-time';
+        timeSpan.textContent = getCurrentTime();
+
+        header.appendChild(userSpan);
+        header.appendChild(timeSpan);
+
+        const body = document.createElement('div');
+        body.className = 'message-text';
+        body.appendChild(safeText);
+
+        msgDiv.appendChild(header);
+        msgDiv.appendChild(body);
+
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = usernameInput.value.trim() || 'Anónimo';
+        const text = messageInput.value.trim();
+        
+        if (text) {
+            addMessage(user, text, true);
+            messageInput.value = '';
+        }
+    });
+</script>
+
 </body>
 </html>
